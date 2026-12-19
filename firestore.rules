@@ -1,0 +1,319 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.preferredLanguage is string && data.preferredLanguage.size() >= 2 && data.preferredLanguage.size() <= 16 &&
+             data.storageUsedBytes is int && data.storageUsedBytes >= 0;
+    }
+
+    function isValidVideoProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.style is string && data.style.size() >= 1 && data.style.size() <= 40 &&
+             data.aspectRatio in ['16:9', '9:16', '1:1', '4:5', '21:9'] &&
+             data.resolutionLabel in ['720p', '1080p', '1440p', '4K'] &&
+             data.fps is int && data.fps >= 24 && data.fps <= 60 &&
+             data.status in ['draft', 'ai_edited', 'exported'] &&
+             data.durationMs is int && data.durationMs >= 0 &&
+             data.mediaCount is int && data.mediaCount >= 0 &&
+             data.captionCount is int && data.captionCount >= 0 &&
+             (!('thumbnailLabel' in data) || data.thumbnailLabel == null || (data.thumbnailLabel is string && data.thumbnailLabel.size() <= 500)) &&
+             (!('brightness' in data) || (data.brightness is number && data.brightness >= -1.0 && data.brightness <= 1.0)) &&
+             (!('contrast' in data) || (data.contrast is number && data.contrast >= 0.0 && data.contrast <= 3.0)) &&
+             (!('saturation' in data) || (data.saturation is number && data.saturation >= 0.0 && data.saturation <= 3.0)) &&
+             (!('exposure' in data) || (data.exposure is number && data.exposure >= -2.0 && data.exposure <= 2.0)) &&
+             (!('temperature' in data) || (data.temperature is number && data.temperature >= -1.0 && data.temperature <= 1.0)) &&
+             (!('tint' in data) || (data.tint is number && data.tint >= -1.0 && data.tint <= 1.0)) &&
+             (!('highlights' in data) || (data.highlights is number && data.highlights >= -1.0 && data.highlights <= 1.0)) &&
+             (!('shadows' in data) || (data.shadows is number && data.shadows >= -1.0 && data.shadows <= 1.0)) &&
+             (!('sharpen' in data) || (data.sharpen is number && data.sharpen >= 0.0 && data.sharpen <= 1.0));
+    }
+
+    function isValidTimelineClip(data, projectId) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId == projectId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.mediaType in ['video', 'image', 'audio', 'voiceover', 'music', 'sfx'] &&
+             data.localUri is string && data.localUri.size() >= 1 && data.localUri.size() <= 1000 &&
+             data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80 &&
+             data.durationMs is int && data.durationMs >= 0 &&
+             data.trimStartMs is int && data.trimStartMs >= 0 &&
+             data.trimEndMs is int && data.trimEndMs >= 0 &&
+             data.timelineStartMs is int && data.timelineStartMs >= 0 &&
+             data.speed is number && data.speed >= 0.25 && data.speed <= 4.0 &&
+             data.volume is number && data.volume >= 0.0 && data.volume <= 2.0 &&
+             data.opacity is number && data.opacity >= 0.0 && data.opacity <= 1.0 &&
+             data.orderIndex is int && data.orderIndex >= 0 &&
+             (!('rotationDeg' in data) || (data.rotationDeg is number && data.rotationDeg >= -360.0 && data.rotationDeg <= 360.0)) &&
+             (!('flipHorizontal' in data) || data.flipHorizontal is bool) &&
+             (!('isReversed' in data) || data.isReversed is bool) &&
+             (!('isFrozen' in data) || data.isFrozen is bool) &&
+             (!('filterName' in data) || data.filterName == null || (data.filterName is string && data.filterName.size() <= 40)) &&
+             (!('transitionName' in data) || data.transitionName == null || (data.transitionName is string && data.transitionName.size() <= 40)) &&
+             (!('transitionDurationMs' in data) || (data.transitionDurationMs is int && data.transitionDurationMs >= 0 && data.transitionDurationMs <= 5000)) &&
+             (!('keyframeZoomStart' in data) || (data.keyframeZoomStart is number && data.keyframeZoomStart >= 0.5 && data.keyframeZoomStart <= 3.0)) &&
+             (!('keyframeZoomEnd' in data) || (data.keyframeZoomEnd is number && data.keyframeZoomEnd >= 0.5 && data.keyframeZoomEnd <= 3.0)) &&
+             (!('keyframePanX' in data) || (data.keyframePanX is number && data.keyframePanX >= -1.0 && data.keyframePanX <= 1.0)) &&
+             (!('keyframePanY' in data) || (data.keyframePanY is number && data.keyframePanY >= -1.0 && data.keyframePanY <= 1.0)) &&
+             (!('chromaKeyEnabled' in data) || data.chromaKeyEnabled is bool) &&
+             (!('fadeInMs' in data) || (data.fadeInMs is int && data.fadeInMs >= 0 && data.fadeInMs <= 5000)) &&
+             (!('fadeOutMs' in data) || (data.fadeOutMs is int && data.fadeOutMs >= 0 && data.fadeOutMs <= 5000));
+    }
+
+    function isValidCaptionSegment(data, projectId) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId == projectId &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             (!('translatedText' in data) || data.translatedText == null || (data.translatedText is string && data.translatedText.size() <= 500)) &&
+             data.startMs is int && data.startMs >= 0 &&
+             data.endMs is int && data.endMs >= data.startMs &&
+             data.templateStyle is string && data.templateStyle.size() >= 1 && data.templateStyle.size() <= 40 &&
+             data.languageCode is string && data.languageCode.size() >= 2 && data.languageCode.size() <= 16 &&
+             data.orderIndex is int && data.orderIndex >= 0 &&
+             (!('fontKey' in data) || data.fontKey == null || (data.fontKey is string && data.fontKey.size() <= 40)) &&
+             (!('fontSizeSp' in data) || (data.fontSizeSp is number && data.fontSizeSp >= 10.0 && data.fontSizeSp <= 72.0)) &&
+             (!('textColorHex' in data) || data.textColorHex == null || (data.textColorHex is string && data.textColorHex.size() <= 12)) &&
+             (!('bgColorHex' in data) || data.bgColorHex == null || (data.bgColorHex is string && data.bgColorHex.size() <= 12)) &&
+             (!('bilingualEnabled' in data) || data.bilingualEnabled is bool) &&
+             (!('wordHighlight' in data) || data.wordHighlight is bool);
+    }
+
+    function isValidTextOverlayItem(data, projectId) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.projectId is string && data.projectId == projectId &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+             data.isTitle is bool &&
+             data.fontKey is string && data.fontKey.size() >= 1 && data.fontKey.size() <= 40 &&
+             data.fontSizeSp is number && data.fontSizeSp >= 12.0 && data.fontSizeSp <= 96.0 &&
+             data.colorHex is string && data.colorHex.size() >= 4 && data.colorHex.size() <= 12 &&
+             data.alignment in ['start', 'center', 'end'] &&
+             data.animationType is string && data.animationType.size() >= 1 && data.animationType.size() <= 40 &&
+             data.startMs is int && data.startMs >= 0 &&
+             data.endMs is int && data.endMs >= data.startMs &&
+             (!('posX' in data) || (data.posX is number && data.posX >= 0.0 && data.posX <= 1.0)) &&
+             (!('posY' in data) || (data.posY is number && data.posY >= 0.0 && data.posY <= 1.0)) &&
+             (!('hasShadow' in data) || data.hasShadow is bool) &&
+             (!('hasOutline' in data) || data.hasOutline is bool);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'preferredLanguage', 'storageUsedBytes', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'preferredLanguage', 'storageUsedBytes', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'preferredLanguage', 'storageUsedBytes', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'style', 'aspectRatio', 'resolutionLabel', 'fps', 'status', 'durationMs', 'mediaCount', 'captionCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'style', 'aspectRatio', 'resolutionLabel', 'fps',
+                           'status', 'durationMs', 'mediaCount', 'captionCount', 'thumbnailLabel',
+                           'brightness', 'contrast', 'saturation', 'exposure', 'temperature',
+                           'tint', 'highlights', 'shadows', 'sharpen', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidVideoProject(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidVideoProject(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'style', 'aspectRatio', 'resolutionLabel', 'fps',
+                           'status', 'durationMs', 'mediaCount', 'captionCount', 'thumbnailLabel',
+                           'brightness', 'contrast', 'saturation', 'exposure', 'temperature',
+                           'tint', 'highlights', 'shadows', 'sharpen', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+
+        match /clips/{clipId} {
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(clipId);
+          allow list: if isOwner(userId) && isValidId(projectId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(clipId) &&
+                           incoming().userId == request.auth.uid &&
+                           incoming().keys().hasAll([
+                             'userId', 'projectId', 'name', 'mediaType', 'localUri', 'mimeType',
+                             'durationMs', 'trimStartMs', 'trimEndMs', 'timelineStartMs',
+                             'speed', 'volume', 'opacity', 'orderIndex', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'projectId', 'name', 'mediaType', 'localUri', 'mimeType',
+                             'durationMs', 'trimStartMs', 'trimEndMs', 'timelineStartMs',
+                             'speed', 'volume', 'opacity', 'rotationDeg', 'flipHorizontal',
+                             'isReversed', 'isFrozen', 'filterName', 'transitionName',
+                             'transitionDurationMs', 'keyframeZoomStart', 'keyframeZoomEnd',
+                             'keyframePanX', 'keyframePanY', 'chromaKeyEnabled',
+                             'fadeInMs', 'fadeOutMs', 'orderIndex', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidTimestamp(incoming().createdAt) &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           isValidTimelineClip(incoming(), projectId) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(clipId) &&
+                           isValidTimelineClip(incoming(), projectId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().projectId == existing().projectId &&
+                           incoming().createdAt == existing().createdAt &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'mediaType', 'localUri', 'mimeType',
+                             'durationMs', 'trimStartMs', 'trimEndMs', 'timelineStartMs',
+                             'speed', 'volume', 'opacity', 'rotationDeg', 'flipHorizontal',
+                             'isReversed', 'isFrozen', 'filterName', 'transitionName',
+                             'transitionDurationMs', 'keyframeZoomStart', 'keyframeZoomEnd',
+                             'keyframePanX', 'keyframePanY', 'chromaKeyEnabled',
+                             'fadeInMs', 'fadeOutMs', 'orderIndex', 'updatedAt'
+                           ]);
+
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(clipId);
+        }
+
+        match /captions/{captionId} {
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(captionId);
+          allow list: if isOwner(userId) && isValidId(projectId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(captionId) &&
+                           incoming().userId == request.auth.uid &&
+                           incoming().keys().hasAll([
+                             'userId', 'projectId', 'text', 'startMs', 'endMs',
+                             'templateStyle', 'languageCode', 'orderIndex', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'projectId', 'text', 'translatedText', 'startMs', 'endMs',
+                             'templateStyle', 'fontKey', 'fontSizeSp', 'textColorHex', 'bgColorHex',
+                             'languageCode', 'bilingualEnabled', 'wordHighlight', 'orderIndex',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidTimestamp(incoming().createdAt) &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           isValidCaptionSegment(incoming(), projectId) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(captionId) &&
+                           isValidCaptionSegment(incoming(), projectId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().projectId == existing().projectId &&
+                           incoming().createdAt == existing().createdAt &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'text', 'translatedText', 'startMs', 'endMs',
+                             'templateStyle', 'fontKey', 'fontSizeSp', 'textColorHex', 'bgColorHex',
+                             'languageCode', 'bilingualEnabled', 'wordHighlight', 'orderIndex', 'updatedAt'
+                           ]);
+
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(captionId);
+        }
+
+        match /textOverlays/{overlayId} {
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(overlayId);
+          allow list: if isOwner(userId) && isValidId(projectId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(overlayId) &&
+                           incoming().userId == request.auth.uid &&
+                           incoming().keys().hasAll([
+                             'userId', 'projectId', 'text', 'isTitle', 'fontKey', 'fontSizeSp',
+                             'colorHex', 'alignment', 'animationType', 'startMs', 'endMs',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'projectId', 'text', 'isTitle', 'fontKey', 'fontSizeSp',
+                             'colorHex', 'alignment', 'animationType', 'startMs', 'endMs',
+                             'posX', 'posY', 'hasShadow', 'hasOutline', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidTimestamp(incoming().createdAt) &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           isValidTextOverlayItem(incoming(), projectId) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(overlayId) &&
+                           isValidTextOverlayItem(incoming(), projectId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().projectId == existing().projectId &&
+                           incoming().createdAt == existing().createdAt &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'text', 'isTitle', 'fontKey', 'fontSizeSp',
+                             'colorHex', 'alignment', 'animationType', 'startMs', 'endMs',
+                             'posX', 'posY', 'hasShadow', 'hasOutline', 'updatedAt'
+                           ]);
+
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(overlayId);
+        }
+      }
+    }
+  }
+}

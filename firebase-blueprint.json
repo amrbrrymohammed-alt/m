@@ -1,0 +1,383 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated MEDO AI creator profile and language/storage preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "ISO language code from the 50 supported languages."
+        },
+        "storageUsedBytes": {
+          "type": "integer",
+          "description": "Total local project media bytes tracked for the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "preferredLanguage",
+        "storageUsedBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "A user-owned MEDO AI multi-track video editing project.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "style": {
+          "type": "string",
+          "description": "Editing style (Cinematic, Documentary, Storytelling, etc.)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5", "21:9"],
+          "description": "Output canvas aspect ratio."
+        },
+        "resolutionLabel": {
+          "type": "string",
+          "enum": ["720p", "1080p", "1440p", "4K"],
+          "description": "Target export resolution preset."
+        },
+        "fps": {
+          "type": "integer",
+          "description": "Target export frame rate (24, 25, 30, 50, 60)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "ai_edited", "exported"],
+          "description": "Current project workflow status."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Total timeline duration in milliseconds."
+        },
+        "mediaCount": {
+          "type": "integer",
+          "description": "Number of media clips in the project."
+        },
+        "captionCount": {
+          "type": "integer",
+          "description": "Number of caption segments in the project."
+        },
+        "thumbnailLabel": {
+          "type": "string",
+          "description": "Preview thumbnail URI or label."
+        },
+        "brightness": {
+          "type": "number",
+          "description": "Color grading brightness adjustment."
+        },
+        "contrast": {
+          "type": "number",
+          "description": "Color grading contrast multiplier."
+        },
+        "saturation": {
+          "type": "number",
+          "description": "Color grading saturation multiplier."
+        },
+        "exposure": {
+          "type": "number",
+          "description": "Color grading exposure adjustment."
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Color grading warmth/temperature adjustment."
+        },
+        "tint": {
+          "type": "number",
+          "description": "Color grading green/magenta tint."
+        },
+        "highlights": {
+          "type": "number",
+          "description": "Color grading highlights adjustment."
+        },
+        "shadows": {
+          "type": "number",
+          "description": "Color grading shadows adjustment."
+        },
+        "sharpen": {
+          "type": "number",
+          "description": "Color grading sharpen intensity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "style",
+        "aspectRatio",
+        "resolutionLabel",
+        "fps",
+        "status",
+        "durationMs",
+        "mediaCount",
+        "captionCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimelineClip": {
+      "title": "TimelineClip",
+      "description": "A video, image, or audio clip placed on a project multi-track timeline.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["video", "image", "audio", "voiceover", "music", "sfx"]
+        },
+        "localUri": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "durationMs": {
+          "type": "integer"
+        },
+        "trimStartMs": {
+          "type": "integer"
+        },
+        "trimEndMs": {
+          "type": "integer"
+        },
+        "timelineStartMs": {
+          "type": "integer"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "volume": {
+          "type": "number"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "rotationDeg": {
+          "type": "number"
+        },
+        "flipHorizontal": {
+          "type": "boolean"
+        },
+        "isReversed": {
+          "type": "boolean"
+        },
+        "isFrozen": {
+          "type": "boolean"
+        },
+        "filterName": {
+          "type": "string"
+        },
+        "transitionName": {
+          "type": "string"
+        },
+        "transitionDurationMs": {
+          "type": "integer"
+        },
+        "keyframeZoomStart": {
+          "type": "number"
+        },
+        "keyframeZoomEnd": {
+          "type": "number"
+        },
+        "keyframePanX": {
+          "type": "number"
+        },
+        "keyframePanY": {
+          "type": "number"
+        },
+        "chromaKeyEnabled": {
+          "type": "boolean"
+        },
+        "fadeInMs": {
+          "type": "integer"
+        },
+        "fadeOutMs": {
+          "type": "integer"
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "name",
+        "mediaType",
+        "localUri",
+        "mimeType",
+        "durationMs",
+        "trimStartMs",
+        "trimEndMs",
+        "timelineStartMs",
+        "speed",
+        "volume",
+        "opacity",
+        "orderIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CaptionSegment": {
+      "title": "CaptionSegment",
+      "description": "A synchronized subtitle/caption segment on the timeline.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "text": { "type": "string" },
+        "translatedText": { "type": "string" },
+        "startMs": { "type": "integer" },
+        "endMs": { "type": "integer" },
+        "templateStyle": { "type": "string" },
+        "fontKey": { "type": "string" },
+        "fontSizeSp": { "type": "number" },
+        "textColorHex": { "type": "string" },
+        "bgColorHex": { "type": "string" },
+        "languageCode": { "type": "string" },
+        "bilingualEnabled": { "type": "boolean" },
+        "wordHighlight": { "type": "boolean" },
+        "orderIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "text",
+        "startMs",
+        "endMs",
+        "templateStyle",
+        "languageCode",
+        "orderIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TextOverlayItem": {
+      "title": "TextOverlayItem",
+      "description": "A styled title or animated text overlay on the timeline.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "text": { "type": "string" },
+        "isTitle": { "type": "boolean" },
+        "fontKey": { "type": "string" },
+        "fontSizeSp": { "type": "number" },
+        "colorHex": { "type": "string" },
+        "alignment": { "type": "string", "enum": ["start", "center", "end"] },
+        "animationType": { "type": "string" },
+        "startMs": { "type": "integer" },
+        "endMs": { "type": "integer" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "hasShadow": { "type": "boolean" },
+        "hasOutline": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "text",
+        "isTitle",
+        "fontKey",
+        "fontSizeSp",
+        "colorHex",
+        "alignment",
+        "animationType",
+        "startMs",
+        "endMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences document."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "User-owned video editing projects."
+    },
+    "/users/{userId}/projects/{projectId}/clips/{clipId}": {
+      "schema": { "$ref": "#/entities/TimelineClip" },
+      "description": "Timeline media clips belonging to a project."
+    },
+    "/users/{userId}/projects/{projectId}/captions/{captionId}": {
+      "schema": { "$ref": "#/entities/CaptionSegment" },
+      "description": "Timeline captions and translations belonging to a project."
+    },
+    "/users/{userId}/projects/{projectId}/textOverlays/{overlayId}": {
+      "schema": { "$ref": "#/entities/TextOverlayItem" },
+      "description": "Animated text overlays and titles belonging to a project."
+    }
+  }
+}

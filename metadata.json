@@ -1,0 +1,6 @@
+{
+  "name": "MEDO AI",
+  "description": "Free professional AI-powered multi-track video editing studio with Auto Edit, 50 languages, Captions Studio, and 4K export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
